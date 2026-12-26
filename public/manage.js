@@ -20,8 +20,11 @@ function manageStep(step,i,groups){
   skill.setAttribute('aria-label','Competencia reconocida')
   skill.add(new Option('Sin medalla',''))
   for(const name of state.badges)skill.add(new Option(name,name))
+  if(i.badge&&!state.badges.includes(i.badge))skill.add(new Option(i.badge+' · histórica',i.badge))
   skill.value=i.badge||''
-  d.append(skill)
+  const criterion=document.createElement('p')
+  skill.onchange=()=>criterion.textContent=state.directory?.medals.find(m=>m.name===skill.value&&!m.archived)?.group||''
+  skill.onchange();d.append(skill,criterion)
   control(d,'Guardar medalla',()=>{
    if(skill.value!== (i.badge||'')&&confirm('Esta medalla describe el aporte observado. Cambiarla cierra el perfil compartido y requiere renovar el permiso.'))update('badge',{badge:skill.value})
   })

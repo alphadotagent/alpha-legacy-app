@@ -8,13 +8,15 @@ function refreshPanel(){
   const e=calendar.find(x=>x.id===picker.value)
   if(e){$('add').elements.title.value=e.title;$('add').elements.date.value=e.date}
  }
+ $('roleChoices').replaceChildren(...(state.directory?.roles||[]).filter(x=>!x.archived).map(x=>new Option(x.group,x.name)))
  for(const b of $('nav').children){
-  b.hidden=b.dataset.page==='team'&&!state.admin
-  b.onclick=()=>showPage(b.dataset.page)
+  b.hidden=(['catalog','companies','team'].includes(b.dataset.page)&&!state.admin)||(['catalog','companies'].includes(b.dataset.page)&&!state.directory)
+  b.onclick=()=>{if(typeof directoryUI!=='undefined'){directoryUI.query='';directoryUI.archived=false};showPage(b.dataset.page)}
   b.setAttribute('aria-pressed',b.dataset.page===page)
  }
  panel.hidden=page==='home';$('columns').hidden=!panel.hidden;panel.replaceChildren()
  if(panel.hidden)return
+ if(['catalog','companies'].includes(page)&&state.admin&&state.directory)return drawDirectory(panel,calendar)
  if(page==='team'&&state.admin){
   panel.innerHTML='<form><h2>Dar acceso</h2><label>Nombre del operador<input required maxlength=60></label><p>Puede leer todas las fichas, registrar, editar pendientes y preparar entregas. La administración conserva emisión, revisión e invitaciones.</p><button>Crear clave individual</button></form><div></div>'
   panel.firstChild.onsubmit=async e=>{e.preventDefault();if(await load({action:'team',name:e.target.querySelector('input').value}))showSecret('Clave personal',state.issuedKey)}

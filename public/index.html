@@ -7,14 +7,14 @@ details{border-top:1px solid #d4ddd3;margin-top:15px;padding-top:12px}summary{cu
 <small>Piloto de Alpha Docere · Solo datos ficticios</small><div id=error role=alert></div>
 <form id=login><label>Acceso del equipo<input type=password required autocomplete=current-password></label><button>Entrar</button></form>
 <div id=desk hidden><div class=row><b id=count></b><button id=reload>Actualizar</button><button onclick="location.reload()">Salir</button></div>
-<div class="row" id=nav><button data-page=home>Participaciones</button><button data-page=events>Eventos y Excel</button><button data-page=people>Trayectorias</button><button data-page=team>Equipo</button></div>
+<div class="row" id=nav><button data-page=home>Participaciones</button><button data-page=events>Eventos y Excel</button><button data-page=people>Trayectorias</button><button data-page=catalog>Roles y medallas</button><button data-page=companies>Empresas y aliados</button><button data-page=team>Equipo</button></div>
 <section id=panel hidden></section><div id=columns><div><form id=add><h2>Nueva participación</h2><p id=linked></p><select id=eventPick aria-label="Usar evento"></select>
 <label>Actividad o proyecto<input name=title required maxlength=90></label><label>Fecha<input type=date name=date required></label>
 <label>Generación o delegación · interna<input name=group maxlength=60></label>
 <label>Nombre para el diploma<input name=name required maxlength=70></label>
-<label>Rol<input name=role required maxlength=42></label>
+<label>Rol<input list=roleChoices placeholder="Busca o escribe un rol" name=role required maxlength=42></label>
 <label>Aporte concreto<textarea name=work required maxlength=105></textarea></label>
 <details><summary>Contacto privado opcional</summary><label>Institución<input name=institution maxlength=85></label><label>Correo<input name=email type=email maxlength=120></label><label>WhatsApp con código de país<input name=phone type=tel maxlength=24 placeholder="+56 9 …"></label></details><p>El contacto y la generación se guardan en privado. El enlace incluirá nombre, actividad, fecha, rol y aporte.</p>
 <button>Registrar participación</button></form></div>
 <section><input type=search id=q aria-label="Buscar en la trayectoria" placeholder="Buscar persona, proyecto o generación"><select id=filter aria-label="Estado"><option value="">Todos los estados</option><option>Pendiente</option><option>Confirmada</option><option>Por entregar</option><option>Envío registrado</option></select><div id=list></div></section></div></div></main>
-<link rel=stylesheet href="/extra.css"><script defer src="/excel.js"></script><script src="/manage.js"></script><script src="/pages.js"></script><script src="/plus.js"></script><script src="/desk.js"></script></html>
+<link rel=stylesheet href="/extra.css"><script defer src="/excel.js"></script><datalist id="roleChoices"></datalist><script src="/directory.js"></script><script src="/manage.js"></script><script src="/pages.js"></script><script src="/plus.js"></script><script src="/desk.js"></script></html>

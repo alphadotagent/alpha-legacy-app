@@ -10,3 +10,7 @@
 .trajectory h3{margin:3px 0;font-size:18px;line-height:1.3}
 .trajectory small,#total{color:#486354}
 #example{background:#e0eadb;color:#184d40}
+#catalogTabs [aria-pressed=false],.dirCard button{background:#e3eee7;color:#174c3c}
+.dirCard{padding:17px 20px}.dirCard h2{font-size:23px;margin:0}.dirCard section{padding:15px 0;border-bottom:1px solid #ddd}
+#dirForm{min-width:0}#dirForm select,.dirCard{max-width:100%;overflow-wrap:anywhere}
+@media(min-width:721px){#panel>div:has(#dirForm){position:sticky;top:12px}}
