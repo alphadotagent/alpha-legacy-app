@@ -24,25 +24,74 @@ function refreshPanel(){
    panel.lastChild.append(a)
   }
  }else if(page==='people'){
-  panel.innerHTML='<div><h2>Trayectorias</h2><p>Vincula el siguiente aporte desde la ficha correcta. Los nombres iguales permanecen separados.</p><input type=search placeholder="Buscar por nombre"></div><div></div>'
-  const groups=new Map()
+  panel.innerHTML=`<div><h2>Trayectorias</h2>
+  <p>Busca a una persona o explora quiénes volvieron a colaborar. Cada ficha se vincula por su identificador.</p>
+  <input type="search" aria-label="Buscar trayectoria" placeholder="Nombre, rol, evento o lugar">
+  <select aria-label="Filtrar trayectorias"><option value="">Todas las personas</option><option value="repeat">En varios eventos</option><option value="pending">Con registros pendientes</option><option value="issued">Con constancia emitida</option></select>
+  <button id="example">Ver ejemplo de Antonia</button><p id="total" aria-live="polite"></p></div><div id="paths"></div>`
+  const groups=new Map(), events=new Map(calendar.map(e=>[e.id,e]))
   for(const x of rows.slice().sort((a,b)=>b.date.localeCompare(a.date))){
    if(!groups.has(x.personKey))groups.set(x.personKey,[])
    groups.get(x.personKey).push(x)
   }
-  for(const list of groups.values()){
+  const query=panel.querySelector('input'),filter=panel.querySelector('select')
+  const normalize=v=>v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  const count=list=>new Set(list.map(x=>x.event)).size
+  const ordered=[...groups.values()].sort((a,b)=>count(b)-count(a))
+  function card(list,demo=false){
    const x=list[0],a=document.createElement('article')
-   a.innerHTML='<h2>'+esc(x.name)+'</h2><small>'+list.length+' participaciones · '+esc(x.personKey.slice(0,8))+'</small>'+list.map(i=>'<p><b>'+esc(i.date+' · '+i.title)+'</b><br>'+esc(i.role+' · '+i.work)+' · '+esc(i.status)+'</p>').join('')+'<button>Sumar participación</button>'
-   a.lastChild.onclick=()=>{
-    showPage('home');clearPerson();personKey=x.personKey
-    const f=$('add');f.reset()
-    for(const k of ['name','role','email','phone','institution'])f.elements.namedItem(k).value=x.internal[k]||x[k]||''
-    $('linked').innerHTML='Misma trayectoria · '+esc(x.name)+' <button type=button>Desvincular</button>'
-    $('linked').lastChild.onclick=clearPerson;f.scrollIntoView()
+   a.className='trajectory'
+   const total=count(list),issued=list.filter(i=>i.link).length
+   a.innerHTML=(demo?'<b>Ejemplo interactivo · Sin guardar</b><p>Persona y aportes ficticios. Los estados ilustran el proceso.</p>':'')+
+   '<h2>'+esc(x.name)+'</h2><small>'+(demo?'Delegación de ejemplo':'Ficha '+esc(x.personKey.slice(0,8)))+'</small>'+
+   '<p class="summary">'+total+(total===1?' evento':' eventos')+' · '+list.filter(i=>i.status==='Pendiente').length+' pendientes · '+issued+' emitidas</p>'
+   for(const i of list){
+    const e=events.get(i.event),step=document.createElement('section')
+    const when=new Date(i.date+'T12:00:00Z').toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
+    step.innerHTML='<small>'+esc(when)+' · '+esc(i.status)+'</small><h3>'+esc(i.title)+'</h3>'+
+     (e?.place?'<small>'+esc(e.place)+'</small>':'')+'<p><b>'+esc(i.role)+'</b><br>'+esc(i.work)+'</p>'+
+     (i.response?.decision?'<p>Respuesta externa · '+esc(i.response.decision)+'</p>':'')
+    if(i.link?.startsWith('https://micelio-alpha-docere.vercel.app/#')){
+     const link=document.createElement('a')
+     link.href=i.link;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Comprobar constancia en Micelio ↗';step.append(link)
+    }
+    a.append(step)
    }
-   panel.lastChild.append(a)
+   if(!demo){
+    const add=document.createElement('button')
+    add.textContent='Sumar participación'
+    add.onclick=()=>{
+     showPage('home');clearPerson();personKey=x.personKey
+     const f=$('add');f.reset();picker.value='';ref=crypto.randomUUID()
+     for(const k of ['name','role','email','phone','institution'])f.elements.namedItem(k).value=x.internal[k]||x[k]||''
+     $('linked').innerHTML='Misma trayectoria · '+esc(x.name)+' <button type=button>Desvincular</button>'
+     $('linked').lastChild.onclick=clearPerson;f.scrollIntoView()
+    }
+    a.append(add)
+   }
+   $('paths').append(a)
   }
-  panel.querySelector('input').oninput=e=>{for(const a of panel.lastChild.children)a.hidden=!a.querySelector('h2').textContent.toLowerCase().includes(e.target.value.toLowerCase())}
+  function draw(){
+   $('example').textContent='Ver ejemplo de Antonia'
+   $('paths').replaceChildren()
+   const matches=ordered.filter(list=>{
+    const ok=!filter.value||(filter.value==='repeat'?count(list)>1:filter.value==='issued'?list.some(i=>i.link):list.some(i=>i.status==='Pendiente'))
+    return ok&&list.some(i=>normalize([i.name,i.title,i.role,i.group,events.get(i.event)?.place,i.personKey].join(' ')).includes(normalize(query.value.trim())))
+   })
+   $('total').textContent=matches.length?matches.length+' de '+groups.size+' personas':'Sin coincidencias. Prueba otro nombre o cambia el filtro.'
+   matches.forEach(list=>card(list))
+  }
+  query.oninput=filter.onchange=draw
+  $('example').onclick=()=>{
+   if($('example').textContent==='Volver a las fichas')return draw()
+   $('paths').replaceChildren();$('total').textContent='Vista de práctica'
+   $('example').textContent='Volver a las fichas'
+   card([
+    {event:2,name:'Antonia Demo',title:'Recreo con Jaibot · Colegio Cervantes',date:'2026-12-23',role:'Mediación',work:'Guio el baile con Jaibot durante el recreo.',status:'Pendiente'},
+    {event:1,title:'Registro en Trama · Paseo Bulnes',date:'2026-12-22',role:'Vinculación',work:'Presentó la guía a los puestos y recogió sus consultas.',status:'Confirmada'}
+   ],true)
+  }
+  draw()
  }else if(page==='events'){
   panel.innerHTML=`<div><form id=newEvent><h2>Crear evento</h2><label>Nombre<input name=title maxlength=90 required></label><label>Fecha<input type=date name=date required></label><label>Espacio<select name=space>${['Universidad','Colegio','Hub de innovación','Centro cultural','Junta de vecinos','Feria','Otro'].map(v=>'<option>'+v+'</option>').join('')}</select></label><label>Lugar<input name=place maxlength=80></label><button>Guardar evento</button></form>
   <article><h2>Importar Excel</h2><button id=sample>Descargar plantilla</button><select id=target aria-label="Destino"></select><input id=file type=file accept=".xlsx"><div id=preview></div><button hidden id=commit>Confirmar importación</button></article></div><div id=calendar></div>`
