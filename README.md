@@ -18,3 +18,9 @@ Publicar en Vercel con LEGACY_ADMIN para el equipo y MICELIO_LEGACY para el serv
 ## Prueba de aceptación
 
 Con datos ficticios, comprobar rechazo 401 sin clave, solicitud pendiente, confirmación e impresión desde Micelio, enlace de vuelta en Legacy y ausencia de las solicitudes de Trama. El registro oficial de la institución de origen y las corroboraciones externas son etapas posteriores.
+
+## Investigación Instawards
+
+[Ensayo reproducible y plan de 30 días](https://github.com/alphadotagent/micelio/blob/main/docs/PILOTO.md) · [Bitácora de decisiones](https://github.com/alphadotagent/micelio/blob/main/docs/DECISIONES-PILOTO.md)
+
+El caso de Legacy es una persona que necesita demostrar en su institución qué aportó al participar en una delegación. Ya se ensayó la comprobación local de una constancia ficticia y la conectividad de Testnet. La emisión mediante Soroban y el lector independiente siguen propuestos para un sprint sujeto a acuerdo.
