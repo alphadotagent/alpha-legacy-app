@@ -25,7 +25,7 @@ function refreshPanel(){
   }
  }else if(page==='people'){
   panel.innerHTML=`<div><h2>Trayectorias</h2>
-  <p>Busca a una persona o explora quiénes volvieron a colaborar. Cada ficha se vincula por su identificador.</p>
+  <p>Busca a una persona o explora quiénes volvieron a colaborar. Abre «Vincular o reconocer este aporte» para reunir registros anteriores. Comprueba la identidad antes de moverlos.</p>
   <input type="search" aria-label="Buscar trayectoria" placeholder="Nombre, rol, evento o lugar">
   <select aria-label="Filtrar trayectorias"><option value="">Todas las personas</option><option value="repeat">En varios eventos</option><option value="pending">Con registros pendientes</option><option value="issued">Con constancia emitida</option></select>
   <button id="example">Ver ejemplo de Antonia</button><p id="total" aria-live="polite"></p></div><div id="paths"></div>`
@@ -55,6 +55,8 @@ function refreshPanel(){
      const link=document.createElement('a')
      link.href=i.link;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Comprobar constancia en Micelio ↗';step.append(link)
     }
+    if(i.badge)step.insertAdjacentHTML('beforeend','<strong>✦ '+esc(i.badge)+'</strong>')
+    if(!demo&&state.admin&&state.badges)manageStep(step,i,groups)
     a.append(step)
    }
    if(!demo){
@@ -68,6 +70,7 @@ function refreshPanel(){
      $('linked').lastChild.onclick=clearPerson;f.scrollIntoView()
     }
     a.append(add)
+    if(state.admin&&state.profiles)manageProfile(a,list)
    }
    $('paths').append(a)
   }
@@ -93,7 +96,7 @@ function refreshPanel(){
   }
   draw()
  }else if(page==='events'){
-  panel.innerHTML=`<div><form id=newEvent><h2>Crear evento</h2><label>Nombre<input name=title maxlength=90 required></label><label>Fecha<input type=date name=date required></label><label>Espacio<select name=space>${['Universidad','Colegio','Hub de innovación','Centro cultural','Junta de vecinos','Feria','Otro'].map(v=>'<option>'+v+'</option>').join('')}</select></label><label>Lugar<input name=place maxlength=80></label><button>Guardar evento</button></form>
+  panel.innerHTML=`<div><form id=newEvent><h2>Crear evento</h2><p>Las actividades comienzan ocultas. Administración puede publicarlas en el perfil institucional desde la ficha del evento.</p><label>Nombre<input name=title maxlength=90 required></label><label>Fecha<input type=date name=date required></label><label>Espacio<select name=space>${['Universidad','Colegio','Hub de innovación','Centro cultural','Junta de vecinos','Feria','Otro'].map(v=>'<option>'+v+'</option>').join('')}</select></label><label>Lugar<input name=place maxlength=80></label><button>Guardar evento</button></form>
   <article><h2>Importar Excel</h2><button id=sample>Descargar plantilla</button><select id=target aria-label="Destino"></select><input id=file type=file accept=".xlsx"><div id=preview></div><button hidden id=commit>Confirmar importación</button></article></div><div id=calendar></div>`
   $('newEvent').onsubmit=e=>{e.preventDefault();load({action:'event',...Object.fromEntries(new FormData(e.target))})}
   $('target').replaceChildren(new Option('Seleccionar evento…',''),...options())
@@ -102,6 +105,7 @@ function refreshPanel(){
    const list=rows.filter(x=>x.event===e.id),a=document.createElement('article')
    a.innerHTML='<small>'+esc(e.date+' · '+e.space)+'</small><h2>'+esc(e.title)+'</h2>'+esc(e.place)+'<p>'+list.length+' en nómina · '+list.filter(x=>x.link).length+' emitidas</p><ul>'+list.map(x=>'<li>'+esc(x.name+' · '+x.role+' · '+x.status)+'</li>').join('')+'</ul><button>Agregar participante</button>'
    a.lastChild.onclick=()=>{showPage('home');clearPerson();$('add').reset();picker.value=e.id;picker.onchange();$('add').scrollIntoView()}
+   eventVisibility(a,e)
    $('calendar').append(a)
   }
  }
