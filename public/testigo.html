@@ -1,0 +1,22 @@
+<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=referrer content=no-referrer><title>Corroboración · Alpha Legacy</title>
+<style>body{background:#f7f5ed;color:#183832;font:16px/1.55 system-ui;margin:7vh auto;max-width:500px;padding:20px;overflow-wrap:anywhere}h1{font:36px Georgia}input,select,button{display:block;width:100%;box-sizing:border-box;padding:12px;border:1px solid #bbc9bd;border-radius:9px;margin:6px 0 18px;font:inherit}button{background:#174638;color:white}</style>
+<b>✳ ALPHA LEGACY</b><h1>Revisar una participación</h1><p id=note>Consultando…</p>
+<form hidden><p>Responde solo sobre lo que pudiste observar. Tu nombre, cargo y respuesta serán visibles para el equipo. Esta respuesta es personal y no equivale a una firma institucional.</p>
+Nombre<input required name=by maxlength=70>Cargo o relación<input required name=position maxlength=70><select name=decision required><option value="">Elegir respuesta</option><option>Confirmo</option><option>Solicito corrección</option><option>No puedo confirmar</option></select><button>Registrar respuesta única</button></form>
+<script>
+const token=location.hash.slice(1),form=document.querySelector('form'),note=document.querySelector('#note')
+history.replaceState(null,'',location.pathname)
+async function submitReply(body){
+ form.hidden=true
+ try{
+ if(!token)throw Error('Abre el enlace original.')
+ const r=await fetch('/api/micelio',{method:'POST',headers:{'Content-Type':'application/json','x-guest':token},body:JSON.stringify(body)})
+ const x=await r.json();if(!r.ok)throw Error(x.error)
+ note.textContent=x.done?'Respuesta registrada. Gracias.':[x.institution,x.date,x.title,x.name,x.role,x.work].join(' · ')
+ form.hidden=!!x.done
+ }catch(e){note.textContent=e.message}
+}
+form.onsubmit=e=>{e.preventDefault();submitReply(Object.fromEntries(new FormData(form)))}
+window.onhashchange=()=>location.reload()
+submitReply({})
+</script></html>

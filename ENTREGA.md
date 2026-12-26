@@ -7,7 +7,7 @@
 ## Operación con datos ficticios
 
 1. Registrar proyecto, fecha, generación, nombre, rol y aporte. Revisar la dirección de contacto antes de preparar la entrega. Actividad y fecha identifican al evento. Una ficha puede corregir los datos del participante antes de confirmar.
-2. Confirmar con un antecedente verificable. No anotar datos de terceros en el antecedente. Tras confirmar se bloquea el contenido del diploma. Si hay un error, suspender la entrega. No hay revocación ni reemisión corregida.
+2. Confirmar con un antecedente verificable. No anotar datos de terceros en el antecedente. Tras confirmar se bloquea el contenido del diploma. Si hay un error, suspender la entrega. Usar Revocar y corregir según la [guía actual](PILOTO-INTERNO.md).
 3. Revisar la autorización y emitir. Solo nombre, actividad, fecha, rol y aporte se incluyen con el folio y los datos de emisión. El contacto, institución, generación, responsable y fundamento quedan fuera de la constancia, almacenados en Micelio con acceso de equipo.
 4. Comprobar la firma y comparar los campos. Quien reciba el enlace puede leerlos. Copiar el enlace o mensaje, o abrir WhatsApp o correo. Revisar el destinatario y enviar en el cliente elegido. Ese cliente recibirá el texto y el enlace al abrir el borrador.
 5. Marcar «Ya lo envié» después del envío. El sistema registra la última declaración, su fecha y canal. No acredita recepción, apertura o lectura. Para retomar usar el filtro Por entregar.

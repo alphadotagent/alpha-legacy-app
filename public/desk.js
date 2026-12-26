@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id)
-let key='',rows=[],ref=crypto.randomUUID()
+let state,personKey='',page='home',key='',rows=[],ref=crypto.randomUUID()
 const date=t=>new Date(t).toLocaleString('es-CL',{timeZone:'America/Santiago'})
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const stage=x=>x.internal.sent?'Envío registrado':x.link?'Por entregar':x.status
@@ -19,14 +19,14 @@ function render(){
   function change(action,fields={}){
    return load({...fields,action,ref:x.ref,title:x.title,date:x.date,version:m.version})
   }
-  if(x.status==='Pendiente'){
+  if(state.admin&&x.status==='Pendiente'){
    const f=document.createElement('form')
    f.innerHTML='<label>Responsable de la revisión<input required maxlength=70 name=reviewer></label><label>¿Cómo comprobaste el aporte?<input required name=basis maxlength=150 placeholder="Ej. Lista de asistencia y entrega revisada"></label><button>Confirmar participación</button>'
    f.onsubmit=async e=>{e.preventDefault();if(confirm('¿Confirmas el nombre, el rol, la fecha y el aporte? Después solo podrás modificar el contacto.'))await change('confirm',Object.fromEntries(new FormData(f)))}
    a.append(f)
-  }else if(!x.link){
-   action('Emitir constancia y generar enlace',()=>{if(confirm('¿Autorizas compartir nombre, rol, actividad, fecha y aporte con quien reciba el enlace? El piloto no permite revocar el documento.'))change('issue',{approved:true})})
-  }else{
+  }else if(state.admin&&!x.link){
+   action('Emitir constancia y generar enlace',()=>{if(confirm('¿Autorizas compartir nombre, rol, actividad, fecha y aporte con quien reciba el enlace?'))change('issue',{approved:true})})
+  }else if(x.link){
    const message='Hola, '+x.name+'. Gracias por tu aporte en '+x.title+'. Desde Alpha Docere te compartimos tu constancia. Puedes verificarla y presentarla en tu institución desde este enlace: '+x.link
    const l=document.createElement('a');l.href=x.link;l.target='_blank';l.rel='noreferrer';l.textContent='Comprobar la firma en Micelio ↗';a.append(l)
    const tools=document.createElement('div');tools.className='tools';a.append(tools)
@@ -44,6 +44,7 @@ function render(){
    if(m.sent){const info=document.createElement('p');info.textContent='Último envío declarado · '+m.channel+' · '+date(m.sent);a.append(info)}
    a.append(d)
   }
+  extraActions(a,x,action,change)
   const d=document.createElement('details')
   d.innerHTML='<summary>Ficha privada y revisión</summary>'
   for(const [k,v] of [['Institución',m.institution],['WhatsApp',m.phone],['Correo',m.email],['Revisión',m.reviewer],['Antecedente',m.basis],['Confirmación',m.checked&&date(m.checked)],['Emisión',m.approved&&date(m.approved)]]){
@@ -51,6 +52,7 @@ function render(){
   }
   const edit=document.createElement('form')
   edit.innerHTML=$('add').innerHTML
+  edit.querySelector('select').remove();edit.querySelector('#linked').remove()
   edit.querySelector('h2').textContent=x.status==='Pendiente'?'Editar registro':'Editar contacto'
   for(const field of edit.elements){
    if(!field.name)continue
@@ -69,11 +71,11 @@ async function load(body){
  busy=true;$('error').textContent='';$('desk').setAttribute('aria-busy','true')
  try{
  const r=await fetch('/api/micelio',{method:body?'POST':'GET',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})
- const out=await r.json();if(!r.ok)throw Error(out.error)
- rows=out;$('login').hidden=true;$('desk').hidden=false;$('login').reset()
+ const out=await r.json();if(!r.ok){if(out.error?.includes('desactivado')&&!$('desk').hidden){location.reload();return false}throw Error(out.error)}
+ state=out;rows=out.people;refreshPanel();$('login').hidden=true;$('desk').hidden=false;$('login').reset()
  if(body){$('filter').value='';$('q').value=''}
  render()
- if(body){
+ if(body?.ref){
   const i=rows.filter(x=>true).sort((a,b)=>b.date.localeCompare(a.date)).findIndex(x=>x.ref===body.ref&&x.date===body.date&&x.title===body.title.trim().replace(/\s+/g,' '))
   const item=$('list').children[i]
   if(item){item.classList.add('selected');item.scrollIntoView({block:'center'})}
@@ -86,8 +88,8 @@ $('login').onsubmit=e=>{e.preventDefault();key=e.target.querySelector('input').v
 $('q').oninput=render;$('filter').onchange=render;$('reload').onclick=()=>load()
 $('add').onsubmit=async e=>{
  e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true
- if(await load({...Object.fromEntries(new FormData(f)),ref})){
- ref=crypto.randomUUID();for(const k of ['name','role','work','email','phone'])f.elements.namedItem(k).value=''
+ if(await load({...Object.fromEntries(new FormData(f)),ref,personKey})){
+ clearPerson();ref=crypto.randomUUID();for(const k of ['name','role','work','email','phone'])f.elements.namedItem(k).value=''
  }
  b.disabled=false
 }

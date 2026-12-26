@@ -4,6 +4,7 @@
 
 Aplicación independiente del proyecto inicial de investigación Alpha Legacy. Reúne aportes de colaboradores temporales, generaciones y delegaciones. Piloto con ejemplos ficticios. No se ha desplegado un contrato en Stellar.
 
+[Guía del piloto interno y resultados](PILOTO-INTERNO.md)
 ## Recorrido interno
 
 [Decisiones, prueba y procedimiento de entrega](ENTREGA.md)

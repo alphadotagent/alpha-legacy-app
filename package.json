@@ -1,1 +1,1 @@
-{"name":"alpha-legacy-app","private":true,"type":"module"}
+{"name":"alpha-legacy-app","private":true,"type":"module","dependencies":{"exceljs":"^4.4.0"},"scripts":{"build":"node build.mjs"}}

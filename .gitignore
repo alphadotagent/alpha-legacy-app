@@ -1,3 +1,6 @@
 .vercel/
 .env*
 node_modules/
+
+public/excel.js
+public/excel-license.txt
